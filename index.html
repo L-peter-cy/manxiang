@@ -61,91 +61,283 @@
 </section>
 </div>
 
-<script>
-const DAYS=["周一","周二","周三","周四","周五","周六","周日"],KEY="sbl_video_staff_v4";
-let db=JSON.parse(localStorage.getItem(KEY)||'{"weeks":{},"daily":{}}');
-const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const today=()=>new Date().toISOString().slice(0,10);
-function mondayOf(d=new Date()){const x=new Date(d),n=(x.getDay()+6)%7;x.setDate(x.getDate()-n);return x.toISOString().slice(0,10)}
-$("#weekStart").value=mondayOf();$("#dailyDate").value=today();
-function go(id){$$(".page").forEach(p=>p.classList.toggle("active",p.id===id));if(id==="weekly")loadWeek();if(id==="daily")loadDaily();if(id==="admin")renderAdmin();scrollTo({top:0,behavior:"smooth"})}
-$$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
-const wk=(n,w)=>`${n.trim()}__${w}`,dk=(n,d)=>`${n.trim()}__${d}`;
-function emptyDay(){return{morning:{enabled:true,start:"09:00",end:"12:00"},afternoon:{enabled:true,start:"13:30",end:"18:00"}}}
-function emptyWeek(){return{days:Object.fromEntries(DAYS.map(d=>[d,emptyDay()])),note:""}}
-function normalizeDay(d){
-  const def=emptyDay(), src=d||{};
-  return{
-    enabled:Boolean(src.enabled ?? src.morning?.enabled ?? src.afternoon?.enabled ?? true),
-    morning:{start:src.morning?.start||def.morning.start,end:src.morning?.end||def.morning.end},
-    afternoon:{start:src.afternoon?.start||def.afternoon.start,end:src.afternoon?.end||def.afternoon.end}
-  }
+<!-- 接入 Firebase SDK (ES Module 方式) -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+// 你图片中的 Firebase 配置信息
+const firebaseConfig = {
+  apiKey: "AIzaSyD9lelziKbaXEq7wPEDYmNHVnMCEsffwAY",
+  authDomain: "my-manxiang-app.firebaseapp.com",
+  databaseURL: "https://my-manxiang-app-default-rtdb.firebaseio.com",
+  projectId: "my-manxiang-app",
+  storageBucket: "my-manxiang-app.firebasestorage.app",
+  messagingSenderId: "995085940905",
+  appId: "1:995085940905:web:431cbcb6983583eaac51b8",
+  measurementId: "G-CQQ7553YFD"
+};
+
+// 初始化 Firebase 及 Realtime Database
+const firebaseApp = initializeApp(firebaseConfig);
+const realtimeDb = getDatabase(firebaseApp);
+
+const DAYS = ["周一","周二","周三","周四","周五","周六","周日"], KEY = "sbl_video_staff_v4";
+let db = JSON.parse(localStorage.getItem(KEY) || '{"weeks":{},"daily":{}}');
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const today = () => new Date().toISOString().slice(0, 10);
+
+function mondayOf(d = new Date()) {
+  const x = new Date(d), n = (x.getDay() + 6) % 7;
+  x.setDate(x.getDate() - n);
+  return x.toISOString().slice(0, 10);
 }
-function loadWeek(){
-  const data=db.weeks[wk($("#weekName").value,$("#weekStart").value)]?.data||emptyWeek();
-  $("#weekList").innerHTML=`<div class="weekGridHead"><div>星期</div><div>上午开始</div><div>上午结束</div><div>下午开始</div><div>下午结束</div></div>`+DAYS.map(d=>{
-    const x=normalizeDay(data.days?.[d]);
-    return`<div class="weekRow ${x.enabled?"":"off"}" data-day="${d}">
-      <div class="weekDayCell"><input type="checkbox" class="dayEnable" ${x.enabled?"checked":""}><span>${d}</span><span class="dayHours">0.0h</span></div>
-      <div class="weekTimeCell" data-label="上午开始"><input type="time" class="morningStart" value="${x.morning.start}" ${x.enabled?"":"disabled"}></div>
-      <div class="weekTimeCell" data-label="上午结束"><input type="time" class="morningEnd" value="${x.morning.end}" ${x.enabled?"":"disabled"}></div>
-      <div class="weekTimeCell" data-label="下午开始"><input type="time" class="afternoonStart" value="${x.afternoon.start}" ${x.enabled?"":"disabled"}></div>
-      <div class="weekTimeCell" data-label="下午结束"><input type="time" class="afternoonEnd" value="${x.afternoon.end}" ${x.enabled?"":"disabled"}></div>
-    </div>`
+
+$("#weekStart").value = mondayOf();
+$("#dailyDate").value = today();
+
+function go(id) {
+  $$(".page").forEach(p => p.classList.toggle("active", p.id === id));
+  if (id === "weekly") loadWeek();
+  if (id === "daily") loadDaily();
+  if (id === "admin") renderAdmin();
+  scrollTo({ top: 0, behavior: "smooth" });
+}
+
+$$("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+
+const wk = (n, w) => `${n.trim()}__${w}`;
+const dk = (n, d) => `${n.trim()}__${d}`;
+
+function emptyDay() {
+  return { morning: { enabled: true, start: "09:00", end: "12:00" }, afternoon: { enabled: true, start: "13:30", end: "18:00" } };
+}
+
+function emptyWeek() {
+  return { days: Object.fromEntries(DAYS.map(d => [d, emptyDay()])), note: "" };
+}
+
+function normalizeDay(d) {
+  const def = emptyDay(), src = d || {};
+  return {
+    enabled: Boolean(src.enabled ?? src.morning?.enabled ?? src.afternoon?.enabled ?? true),
+    morning: { start: src.morning?.start || def.morning.start, end: src.morning?.end || def.morning.end },
+    afternoon: { start: src.afternoon?.start || def.afternoon.start, end: src.afternoon?.end || def.afternoon.end }
+  };
+}
+
+function loadWeek() {
+  const data = db.weeks[wk($("#weekName").value, $("#weekStart").value)]?.data || emptyWeek();
+  $("#weekList").innerHTML = `<div class="weekGridHead"><div>星期</div><div>上午开始</div><div>上午结束</div><div>下午开始</div><div>下午结束</div></div>` + DAYS.map(d => {
+    const x = normalizeDay(data.days?.[d]);
+    return `<div class="weekRow ${x.enabled ? "" : "off"}" data-day="${d}">
+      <div class="weekDayCell"><input type="checkbox" class="dayEnable" ${x.enabled ? "checked" : ""}><span>${d}</span><span class="dayHours">0.0h</span></div>
+      <div class="weekTimeCell" data-label="上午开始"><input type="time" class="morningStart" value="${x.morning.start}" ${x.enabled ? "" : "disabled"}></div>
+      <div class="weekTimeCell" data-label="上午结束"><input type="time" class="morningEnd" value="${x.morning.end}" ${x.enabled ? "" : "disabled"}></div>
+      <div class="weekTimeCell" data-label="下午开始"><input type="time" class="afternoonStart" value="${x.afternoon.start}" ${x.enabled ? "" : "disabled"}></div>
+      <div class="weekTimeCell" data-label="下午结束"><input type="time" class="afternoonEnd" value="${x.afternoon.end}" ${x.enabled ? "" : "disabled"}></div>
+    </div>`;
   }).join("");
-  $("#weekNote").value=data.note||"";
-  $$(".dayEnable").forEach(c=>c.onchange=()=>{
-    const row=c.closest(".weekRow");
-    row.classList.toggle("off",!c.checked);
-    $$("input[type=time]",row).forEach(i=>i.disabled=!c.checked);
+  $("#weekNote").value = data.note || "";
+  $$(".dayEnable").forEach(c => c.onchange = () => {
+    const row = c.closest(".weekRow");
+    row.classList.toggle("off", !c.checked);
+    $$("input[type=time]", row).forEach(i => i.disabled = !c.checked);
     calcHours();
   });
-  $$(".weekRow input[type=time]").forEach(i=>i.oninput=calcHours);
+  $$(".weekRow input[type=time]").forEach(i => i.oninput = calcHours);
   calcHours();
 }
-function min(t){if(!t)return 0;const[h,m]=t.split(":").map(Number);return h*60+m}
-function calcHours(){
-  let total=0;
-  $$(".weekRow").forEach(row=>{
-    let m=0;
-    if($(".dayEnable",row).checked){
-      const ms=min($(".morningStart",row).value),me=min($(".morningEnd",row).value);
-      const as=min($(".afternoonStart",row).value),ae=min($(".afternoonEnd",row).value);
-      if(me>ms)m+=me-ms;
-      if(ae>as)m+=ae-as;
-    }
-    total+=m;
-    $(".dayHours",row).textContent=(m/60).toFixed(1)+"h";
-  });
-  $("#weekHours").textContent=(total/60).toFixed(1)+"h";
+
+function min(t) {
+  if (!t) return 0;
+  const [h, m] = t.split(":").map(Number);
+  return h * 60 + m;
 }
-function collectWeek(){
-  const days={};
-  $$(".weekRow").forEach(row=>{
-    const enabled=$(".dayEnable",row).checked;
-    days[row.dataset.day]={
+
+function calcHours() {
+  let total = 0;
+  $$(".weekRow").forEach(row => {
+    let m = 0;
+    if ($(".dayEnable", row).checked) {
+      const ms = min($(".morningStart", row).value), me = min($(".morningEnd", row).value);
+      const as = min($(".afternoonStart", row).value), ae = min($(".afternoonEnd", row).value);
+      if (me > ms) m += me - ms;
+      if (ae > as) m += ae - as;
+    }
+    total += m;
+    $(".dayHours", row).textContent = (m / 60).toFixed(1) + "h";
+  });
+  $("#weekHours").textContent = (total / 60).toFixed(1) + "h";
+}
+
+function collectWeek() {
+  const days = {};
+  $$(".weekRow").forEach(row => {
+    const enabled = $(".dayEnable", row).checked;
+    days[row.dataset.day] = {
       enabled,
-      morning:{enabled,start:$(".morningStart",row).value,end:$(".morningEnd",row).value},
-      afternoon:{enabled,start:$(".afternoonStart",row).value,end:$(".afternoonEnd",row).value}
+      morning: { enabled, start: $(".morningStart", row).value, end: $(".morningEnd", row).value },
+      afternoon: { enabled, start: $(".afternoonStart", row).value, end: $(".afternoonEnd", row).value }
     };
   });
-  return{days,note:$("#weekNote").value.trim()}
+  return { days, note: $("#weekNote").value.trim() };
 }
-$("#saveWeek").onclick=()=>{const name=$("#weekName").value.trim();if(!name)return alert("请先填写姓名。");const week=$("#weekStart").value;db.weeks[wk(name,week)]={name,weekStart:week,data:collectWeek(),updatedAt:new Date().toISOString()};localStorage.setItem(KEY,JSON.stringify(db));$("#weekToast").textContent="✓ 本周工作时间已保存";setTimeout(()=>$("#weekToast").textContent="",2200)};
-$("#weekName").onchange=loadWeek;$("#weekStart").onchange=loadWeek;
-function blankTask(){return{id:crypto.randomUUID?.()||String(Date.now()+Math.random()),type:"视频剪辑",chapter:"第一章",title:"",progress:0,status:"🚀 进行中",done:"",remain:"",eta:"",blocker:"🟢 没有，正常推进",help:""}}
-function taskCard(t,i){const types=["视频剪辑","音频剪辑","PPT制作","动画制作","字幕","音效","视频配乐"],chapters=["第一章","第二章","第三章","第四章","第五章"],sts=["🚀 进行中","✅ 已完成","🟡 等待反馈","🔴 卡住"],bs=["🟢 没有，正常推进","🟡 等待反馈","🔴 有，需要协助"];const chapter=t.chapter||"第一章";return`<div class="task" data-id="${t.id}"><div class="taskHead"><h3>任务 ${i+1}</h3><div><span class="taskNo">TODAY</span> <button class="btn remove">删除</button></div></div><div class="grid2" style="margin-top:12px"><label>今天在做什么？<select class="type">${types.map(x=>`<option ${x===t.type?"selected":""}>${x}</option>`).join("")}</select></label><label class="chapterField ${t.type==="视频剪辑"?"":"hidden"}">视频剪辑章节<select class="chapter">${chapters.map(x=>`<option ${x===chapter?"selected":""}>${x}</option>`).join("")}</select></label></div><label class="fullField">项目 / 任务<input class="title" type="text" value="${esc(t.title)}" placeholder="例如：养老视频 / 第三版制作"></label><label style="display:block;margin-top:12px">目前完成度</label><div class="progressWrap"><input class="progress" type="range" min="0" max="100" step="5" value="${t.progress}"><div class="progressNum">${t.progress}%</div></div><label style="display:block;margin-top:12px">当前状态</label><div class="pills">${sts.map(x=>`<button class="pill ${x===t.status?"active":""}" data-v="${x}">${x}</button>`).join("")}</div><div class="grid2" style="margin-top:12px"><label>✨ 今天的战果<textarea class="done" placeholder="今天具体完成了什么？">${esc(t.done)}</textarea></label><label>未完成部分<textarea class="remain" placeholder="剩余工作是什么？">${esc(t.remain)}</textarea></label></div><div class="grid2" style="margin-top:12px"><label>⏰ 预计完成<input class="eta" type="datetime-local" value="${t.eta}"></label><label>今天有卡点吗？<select class="blocker">${bs.map(x=>`<option ${x===t.blocker?"selected":""}>${x}</option>`).join("")}</select></label></div><div class="help ${t.blocker.startsWith("🔴")?"show":""}"><label>🆘 需要我们帮你解决什么？<textarea class="helpText" placeholder="缺什么、等谁、需要什么决定？">${esc(t.help)}</textarea></label></div></div>`}
-function loadDaily(){const list=db.daily[dk($("#dailyName").value,$("#dailyDate").value)]?.tasks||[blankTask()];$("#tasks").innerHTML=list.map(taskCard).join("");bindTasks()}
-function bindTasks(){$$(".progress").forEach(r=>r.oninput=()=>$(".progressNum",r.closest(".progressWrap")).textContent=r.value+"%");$$(".type").forEach(sel=>sel.onchange=()=>{const task=sel.closest(".task"),field=$(".chapterField",task);field.classList.toggle("hidden",sel.value!=="视频剪辑")});$$(".pill").forEach(p=>p.onclick=()=>{const row=p.closest(".pills");$$(".pill",row).forEach(x=>x.classList.remove("active"));p.classList.add("active")});$$(".blocker").forEach(s=>s.onchange=()=>$(".help",s.closest(".task")).classList.toggle("show",s.value.startsWith("🔴")));$$(".remove").forEach(b=>b.onclick=()=>{$$(".task").length===1?alert("至少保留一个任务。"):b.closest(".task").remove()})}
-$("#addTask").onclick=()=>{$("#tasks").insertAdjacentHTML("beforeend",taskCard(blankTask(),$$(".task").length));bindTasks()};
-function collectTasks(){return $$(".task").map(t=>({id:t.dataset.id,type:$(".type",t).value,chapter:$(".type",t).value==="视频剪辑"?$(".chapter",t).value:"",title:$(".title",t).value.trim(),progress:+$(".progress",t).value,status:$(".pill.active",t)?.dataset.v||"🚀 进行中",done:$(".done",t).value.trim(),remain:$(".remain",t).value.trim(),eta:$(".eta",t).value,blocker:$(".blocker",t).value,help:$(".helpText",t).value.trim()}))}
-$("#saveDaily").onclick=()=>{const name=$("#dailyName").value.trim();if(!name)return alert("请先填写姓名。");const date=$("#dailyDate").value;db.daily[dk(name,date)]={name,date,tasks:collectTasks(),updatedAt:new Date().toISOString()};localStorage.setItem(KEY,JSON.stringify(db));$("#dailyToast").textContent="✓ 今天的进度已更新";setTimeout(()=>$("#dailyToast").textContent="",2200);renderAdmin()};
-$("#dailyName").onchange=loadDaily;$("#dailyDate").onchange=loadDaily;
-function renderAdmin(){const items=Object.values(db.daily).filter(x=>x.date===today()),all=items.flatMap(x=>x.tasks.map(t=>({...t,name:x.name})));$("#kpiPeople").textContent=new Set(items.map(x=>x.name)).size;$("#kpiAvg").textContent=all.length?Math.round(all.reduce((a,t)=>a+t.progress,0)/all.length)+"%":"0%";$("#kpiDone").textContent=all.filter(t=>t.status==="✅ 已完成").length;$("#kpiBlock").textContent=all.filter(t=>t.status==="🔴 卡住"||t.blocker.startsWith("🔴")).length;const g={};all.forEach(t=>(g[t.name]??=[]).push(t));$("#peopleCards").innerHTML=Object.entries(g).map(([n,ts])=>{const avg=Math.round(ts.reduce((a,t)=>a+t.progress,0)/ts.length);return`<div class="person"><div class="personHead"><div><strong>${esc(n)}</strong><div class="sub">${ts.length} 个今日任务</div></div><b>${avg}%</b></div><div class="mini"><i style="width:${avg}%"></i></div>${ts.map(t=>`<div style="border-top:1px dashed var(--line);padding-top:9px;margin-top:9px"><strong>${esc(t.title||"未命名任务")}</strong><div class="sub">${esc(t.type)}${t.type==="视频剪辑"&&t.chapter?" · "+esc(t.chapter):""} · ${esc(t.status)} · ${t.progress}%</div>${t.help?`<div style="margin-top:6px;color:var(--red);font-size:12px">🆘 ${esc(t.help)}</div>`:""}</div>`).join("")}</div>`}).join("")||`<div class="empty" style="grid-column:1/-1">今天还没有工作进度。</div>`;const ws=Object.values(db.weeks).filter(x=>x.weekStart===mondayOf());$("#weekTable").innerHTML=ws.length?`<table><thead><tr><th>姓名</th>${DAYS.map(d=>`<th>${d}</th>`).join("")}</tr></thead><tbody>${ws.map(w=>`<tr><td><strong>${esc(w.name)}</strong></td>${DAYS.map(d=>{const x=w.data.days[d],p=[];if(x.morning.enabled)p.push(`上午 ${x.morning.start}–${x.morning.end}`);if(x.afternoon.enabled)p.push(`下午 ${x.afternoon.start}–${x.afternoon.end}`);return`<td>${p.length?p.join("<br>"):"—"}</td>`}).join("")}</tr>`).join("")}</tbody></table>`:`<div class="empty">本周还没有工作时间记录。</div>`}
-$("#refreshAdmin").onclick=renderAdmin;
-loadWeek();loadDaily();renderAdmin();
+
+// 保存周工作时间（同步云端与本地）
+$("#saveWeek").onclick = async () => {
+  const name = $("#weekName").value.trim();
+  if (!name) return alert("请先填写姓名。");
+  const week = $("#weekStart").value;
+  const wKey = wk(name, week);
+  const weekData = { name, weekStart: week, data: collectWeek(), updatedAt: new Date().toISOString() };
+  
+  db.weeks[wKey] = weekData;
+  localStorage.setItem(KEY, JSON.stringify(db));
+
+  try {
+    await set(ref(realtimeDb, `${KEY}/weeks/${wKey}`), weekData);
+    $("#weekToast").textContent = "✓ 本周工作时间已保存并同步至云端";
+  } catch(e) {
+    console.error(e);
+    $("#weekToast").textContent = "⚠️ 已保存至本地，同步云端失败（请检查 Firebase 规则）";
+  }
+  setTimeout(() => $("#weekToast").textContent = "", 2500);
+};
+
+$("#weekName").onchange = loadWeek;
+$("#weekStart").onchange = loadWeek;
+
+function blankTask() {
+  return { id: crypto.randomUUID?.() || String(Date.now() + Math.random()), type: "视频剪辑", chapter: "第一章", title: "", progress: 0, status: "🚀 进行中", done: "", remain: "", eta: "", blocker: "🟢 没有，正常推进", help: "" };
+}
+
+function taskCard(t, i) {
+  const types = ["视频剪辑", "音频剪辑", "PPT制作", "动画制作", "字幕", "音效", "视频配乐"], chapters = ["第一章", "第二章", "第三章", "第四章", "第五章"], sts = ["🚀 进行中", "✅ 已完成", "🟡 等待反馈", "🔴 卡住"], bs = ["🟢 没有，正常推进", "🟡 等待反馈", "🔴 有，需要协助"];
+  const chapter = t.chapter || "第一章";
+  return `<div class="task" data-id="${t.id}"><div class="taskHead"><h3>任务 ${i + 1}</h3><div><span class="taskNo">TODAY</span> <button class="btn remove">删除</button></div></div><div class="grid2" style="margin-top:12px"><label>今天在做什么？<select class="type">${types.map(x => `<option ${x === t.type ? "selected" : ""}>${x}</option>`).join("")}</select></label><label class="chapterField ${t.type === "视频剪辑" ? "" : "hidden"}">视频剪辑章节<select class="chapter">${chapters.map(x => `<option ${x === chapter ? "selected" : ""}>${x}</option>`).join("")}</select></label></div><label class="fullField">项目 / 任务<input class="title" type="text" value="${esc(t.title)}" placeholder="例如：养老视频 / 第三版制作"></label><label style="display:block;margin-top:12px">目前完成度</label><div class="progressWrap"><input class="progress" type="range" min="0" max="100" step="5" value="${t.progress}"><div class="progressNum">${t.progress}%</div></div><label style="display:block;margin-top:12px">当前状态</label><div class="pills">${sts.map(x => `<button class="pill ${x === t.status ? "active" : ""}" data-v="${x}">${x}</button>`).join("")}</div><div class="grid2" style="margin-top:12px"><label>✨ 今天的战果<textarea class="done" placeholder="今天具体完成了什么？">${esc(t.done)}</textarea></label><label>未完成部分<textarea class="remain" placeholder="剩余工作是什么？">${esc(t.remain)}</textarea></label></div><div class="grid2" style="margin-top:12px"><label>⏰ 预计完成<input class="eta" type="datetime-local" value="${t.eta}"></label><label>今天有卡点吗？<select class="blocker">${bs.map(x => `<option ${x === t.blocker ? "selected" : ""}>${x}</option>`).join("")}</select></label></div><div class="help ${t.blocker.startsWith("🔴") ? "show" : ""}"><label>🆘 需要我们帮你解决什么？<textarea class="helpText" placeholder="缺什么、等谁、需要什么决定？">${esc(t.help)}</textarea></label></div></div>`;
+}
+
+function loadDaily() {
+  const list = db.daily[dk($("#dailyName").value, $("#dailyDate").value)]?.tasks || [blankTask()];
+  $("#tasks").innerHTML = list.map(taskCard).join("");
+  bindTasks();
+}
+
+function bindTasks() {
+  $$(".progress").forEach(r => r.oninput = () => $(".progressNum", r.closest(".progressWrap")).textContent = r.value + "%");
+  $$(".type").forEach(sel => sel.onchange = () => {
+    const task = sel.closest(".task"), field = $(".chapterField", task);
+    field.classList.toggle("hidden", sel.value !== "视频剪辑");
+  });
+  $$(".pill").forEach(p => p.onclick = () => {
+    const row = p.closest(".pills");
+    $$(".pill", row).forEach(x => x.classList.remove("active"));
+    p.classList.add("active");
+  });
+  $$(".blocker").forEach(s => s.onchange = () => $(".help", s.closest(".task")).classList.toggle("show", s.value.startsWith("🔴")));
+  $$(".remove").forEach(b => b.onclick = () => {
+    $$(".task").length === 1 ? alert("至少保留一个任务。") : b.closest(".task").remove();
+  });
+}
+
+$("#addTask").onclick = () => {
+  $("#tasks").insertAdjacentHTML("beforeend", taskCard(blankTask(), $$(".task").length));
+  bindTasks();
+};
+
+function collectTasks() {
+  return $$(".task").map(t => ({
+    id: t.dataset.id,
+    type: $(".type", t).value,
+    chapter: $(".type", t).value === "视频剪辑" ? $(".chapter", t).value : "",
+    title: $(".title", t).value.trim(),
+    progress: +$(".progress", t).value,
+    status: $(".pill.active", t)?.dataset.v || "🚀 进行中",
+    done: $(".done", t).value.trim(),
+    remain: $(".remain", t).value.trim(),
+    eta: $(".eta", t).value,
+    blocker: $(".blocker", t).value,
+    help: $(".helpText", t).value.trim()
+  }));
+}
+
+// 保存每日进度（同步云端与本地）
+$("#saveDaily").onclick = async () => {
+  const name = $("#dailyName").value.trim();
+  if (!name) return alert("请先填写姓名。");
+  const date = $("#dailyDate").value;
+  const dKey = dk(name, date);
+  const dailyData = { name, date, tasks: collectTasks(), updatedAt: new Date().toISOString() };
+
+  db.daily[dKey] = dailyData;
+  localStorage.setItem(KEY, JSON.stringify(db));
+
+  try {
+    await set(ref(realtimeDb, `${KEY}/daily/${dKey}`), dailyData);
+    $("#dailyToast").textContent = "✓ 今天的进度已同步至云端";
+  } catch(e) {
+    console.error(e);
+    $("#dailyToast").textContent = "⚠️ 已保存至本地，同步云端失败（请检查 Firebase 规则）";
+  }
+  setTimeout(() => $("#dailyToast").textContent = "", 2500);
+  renderAdmin();
+};
+
+$("#dailyName").onchange = loadDaily;
+$("#dailyDate").onchange = loadDaily;
+
+function renderAdmin() {
+  const items = Object.values(db.daily).filter(x => x.date === today()), all = items.flatMap(x => x.tasks.map(t => ({ ...t, name: x.name })));
+  $("#kpiPeople").textContent = new Set(items.map(x => x.name)).size;
+  $("#kpiAvg").textContent = all.length ? Math.round(all.reduce((a, t) => a + t.progress, 0) / all.length) + "%" : "0%";
+  $("#kpiDone").textContent = all.filter(t => t.status === "✅ 已完成").length;
+  $("#kpiBlock").textContent = all.filter(t => t.status === "🔴 卡住" || t.blocker.startsWith("🔴")).length;
+  
+  const g = {};
+  all.forEach(t => (g[t.name] ??= []).push(t));
+  
+  $("#peopleCards").innerHTML = Object.entries(g).map(([n, ts]) => {
+    const avg = Math.round(ts.reduce((a, t) => a + t.progress, 0) / ts.length);
+    return `<div class="person"><div class="personHead"><div><strong>${esc(n)}</strong><div class="sub">${ts.length} 个今日任务</div></div><b>${avg}%</b></div><div class="mini"><i style="width:${avg}%"></i></div>${ts.map(t => `<div style="border-top:1px dashed var(--line);padding-top:9px;margin-top:9px"><strong>${esc(t.title || "未命名任务")}</strong><div class="sub">${esc(t.type)}${t.type === "视频剪辑" && t.chapter ? " · " + esc(t.chapter) : ""} · ${esc(t.status)} · ${t.progress}%</div>${t.help ? `<div style="margin-top:6px;color:var(--red);font-size:12px">🆘 ${esc(t.help)}</div>` : ""}</div>`).join("")}</div>`;
+  }).join("") || `<div class="empty" style="grid-column:1/-1">今天还没有工作进度。</div>`;
+
+  const ws = Object.values(db.weeks).filter(x => x.weekStart === mondayOf());
+  $("#weekTable").innerHTML = ws.length ? `<table><thead><tr><th>姓名</th>${DAYS.map(d => `<th>${d}</th>`).join("")}</tr></thead><tbody>${ws.map(w => `<tr><td><strong>${esc(w.name)}</strong></td>${DAYS.map(d => {
+    const x = w.data.days[d], p = [];
+    if (x.morning.enabled) p.push(`上午 ${x.morning.start}–${x.morning.end}`);
+    if (x.afternoon.enabled) p.push(`下午 ${x.afternoon.start}–${x.afternoon.end}`);
+    return `<td>${p.length ? p.join("<br>") : "—"}</td>`;
+  }).join("")}</tr>`).join("")}</tbody></table>` : `<div class="empty">本周还没有工作时间记录。</div>`;
+}
+
+$("#refreshAdmin").onclick = renderAdmin;
+
+// 监听云端 Realtime Database 实时变更
+onValue(ref(realtimeDb, KEY), (snapshot) => {
+  const val = snapshot.val();
+  if (val) {
+    db = val;
+    if (!db.weeks) db.weeks = {};
+    if (!db.daily) db.daily = {};
+    localStorage.setItem(KEY, JSON.stringify(db));
+    
+    // 自动更新当前所在视图
+    const activePage = $(".page.active")?.id;
+    if (activePage === "weekly") loadWeek();
+    if (activePage === "daily") loadDaily();
+    if (activePage === "admin") renderAdmin();
+  }
+});
+
+loadWeek();
+loadDaily();
+renderAdmin();
 </script>
+
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon='{"version":"2024.11.0","token":"7939e04a4baf43c8b86a560f74aac60e"}' crossorigin="anonymous"></script>
 </body>
 </html>
