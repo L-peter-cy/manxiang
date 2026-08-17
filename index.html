@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5b5bf7">
+<title>社博联盟视频工作人员</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#1d2430;--muted:#7a8493;--line:#e7e9ef;--p:#5b5bf7;--soft:#f0efff;--green:#169b6b;--gs:#e9f8f2;--yellow:#a86f00;--ys:#fff4d8;--red:#d63d55;--rs:#ffedf1}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--text);background:linear-gradient(180deg,#f1f0ff,#f7f8fb 230px)}button,input,select,textarea{font:inherit}button{cursor:pointer}.app{max-width:920px;margin:auto;padding:16px 14px 70px}.hero{background:linear-gradient(135deg,#5b5bf7,#7e69ff);color:#fff;border-radius:28px;padding:22px;box-shadow:0 16px 40px rgba(44,48,100,.08)}.hero h1{font-size:26px;margin:8px 0}.hero p{margin:0;line-height:1.65;opacity:.9;font-size:14px}.kicker{font-size:12px;opacity:.82;font-weight:800;letter-spacing:.08em}.page{display:none}.page.active{display:block}
+.homeCards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}.homeBtn{border:1px solid var(--line);text-align:left;background:#fff;border-radius:24px;padding:22px;min-height:185px;box-shadow:0 12px 34px rgba(38,43,90,.06);transition:.18s}.homeBtn:hover{transform:translateY(-2px)}.homeIcon{font-size:36px}.homeBtn h2{font-size:20px;margin:16px 0 7px}.homeBtn p{font-size:13px;line-height:1.6;color:var(--muted);margin:0}.arrow{display:inline-flex;margin-top:18px;color:var(--p);font-weight:800}.manageLink{display:block;margin:18px auto 0;border:0;background:transparent;color:#8a92a0;font-size:12px;text-decoration:underline}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 10px}.back{border:0;background:#fff;border-radius:13px;padding:9px 12px;color:#4d5665;box-shadow:0 4px 18px rgba(30,35,80,.06);font-weight:750}.pageTitle{font-size:21px;font-weight:850}.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:14px;box-shadow:0 10px 30px rgba(40,45,90,.045)}.titleRow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.sub{font-size:13px;color:var(--muted);line-height:1.55;margin-top:5px}.badge{font-size:12px;padding:6px 10px;border-radius:999px;background:var(--soft);color:var(--p);font-weight:800}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{font-size:13px;color:#4f5968;font-weight:700}input[type=text],input[type=date],input[type=time],input[type=datetime-local],select,textarea{width:100%;margin-top:7px;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--text);outline:none}textarea{min-height:86px;resize:vertical;line-height:1.55}
+.weekList{margin-top:14px;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#fff}.weekGridHead,.weekRow{display:grid;grid-template-columns:160px repeat(4,minmax(135px,1fr));align-items:center}.weekGridHead{background:#fafbfc;color:#657084;font-size:13px;font-weight:800}.weekGridHead>div,.weekRow>div{padding:13px 14px}.weekRow{border-top:1px solid var(--line);transition:.15s}.weekRow:hover{background:#fbfbff}.weekDayCell{display:flex;align-items:center;gap:12px;font-weight:850}.dayEnable{width:20px;height:20px;accent-color:var(--p);margin:0}.dayHours{font-size:11px;color:var(--muted);font-weight:600;margin-left:auto}.weekTimeCell input{margin:0;padding:11px 12px;border-radius:13px}.weekRow.off{background:#fafafa;color:#a0a6b1}.weekRow.off .weekTimeCell{opacity:.45}.weekTotal{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:15px 16px;border-radius:17px;background:linear-gradient(135deg,#efefff,#faf9ff)}.weekTotal b{font-size:26px;color:var(--p)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:13px;padding:10px 13px;font-weight:800;color:#394250}.btn.primary{background:var(--p);border-color:var(--p);color:#fff}.saveBar{position:sticky;bottom:8px;margin-top:18px;padding:9px;border-radius:17px;background:rgba(246,247,251,.88);backdrop-filter:blur(10px);display:flex}.saveBar .btn{flex:1;padding:13px}.toast{min-height:18px;margin-top:8px;font-size:13px;color:var(--green);font-weight:800}
+.task{border:1px solid var(--line);border-radius:18px;padding:15px;margin-top:12px}.taskHead{display:flex;justify-content:space-between;gap:10px}.taskNo{font-size:12px;background:var(--soft);color:var(--p);font-weight:850;border-radius:999px;padding:5px 9px}.progressWrap{display:grid;grid-template-columns:1fr 62px;gap:10px;align-items:center;margin-top:10px}input[type=range]{width:100%;accent-color:var(--p)}.progressNum{background:#f4f4fb;border-radius:11px;padding:7px;text-align:center;color:var(--p);font-weight:850}.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 11px;font-size:12px;font-weight:800}.pill.active[data-v="🚀 进行中"]{background:#edf3ff;color:#315fbe}.pill.active[data-v="✅ 已完成"]{background:var(--gs);color:var(--green)}.pill.active[data-v="🟡 等待反馈"]{background:var(--ys);color:var(--yellow)}.pill.active[data-v="🔴 卡住"]{background:var(--rs);color:var(--red)}.chapterField.hidden{display:none}.fullField{display:block;margin-top:12px}.help{display:none;margin-top:12px}.help.show{display:block}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}.kpi{border:1px solid var(--line);border-radius:18px;padding:14px}.kpi span{font-size:12px;color:var(--muted)}.kpi b{display:block;font-size:24px;margin-top:6px}.people{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}.person{border:1px solid var(--line);border-radius:18px;padding:14px}.personHead{display:flex;justify-content:space-between}.mini{height:9px;background:#eef0f4;border-radius:999px;overflow:hidden;margin:10px 0}.mini i{display:block;height:100%;background:linear-gradient(90deg,#5b5bf7,#7d6cff)}.empty{text-align:center;color:var(--muted);padding:24px;border:1px dashed var(--line);border-radius:16px;margin-top:12px}.weekTable{overflow:auto;margin-top:12px}.weekTable table{border-collapse:collapse;width:100%;min-width:850px}.weekTable th,.weekTable td{padding:10px;border-bottom:1px solid var(--line);font-size:12px;vertical-align:top;text-align:left}.weekTable th{background:#fafbfc;color:var(--muted)}
+@media(max-width:720px){.homeCards,.grid2,.people,.kpis{grid-template-columns:1fr}.homeBtn{min-height:auto}.app{padding:12px 12px 64px}.hero{border-radius:22px}.weekList{border-radius:16px;overflow:visible;background:transparent;border:0}.weekGridHead{display:none}.weekRow{grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:16px;margin-bottom:10px;background:#fff;overflow:hidden}.weekRow>div{padding:10px 11px}.weekDayCell{grid-column:1/-1;background:#fafbfc;border-bottom:1px solid var(--line)}.weekTimeCell{position:relative;padding-top:28px!important}.weekTimeCell:before{position:absolute;left:11px;top:8px;font-size:11px;color:var(--muted);font-weight:700}.weekTimeCell[data-label="上午开始"]:before{content:"上午开始"}.weekTimeCell[data-label="上午结束"]:before{content:"上午结束"}.weekTimeCell[data-label="下午开始"]:before{content:"下午开始"}.weekTimeCell[data-label="下午结束"]:before{content:"下午结束"}.weekTimeCell input{padding:10px 8px}.weekRow.off .weekDayCell{opacity:.65}}
+</style>
+</head>
+<body>
+<div class="app">
+<section class="hero"><div class="kicker">SOCIAL BLOG ALLIANCE · VIDEO TEAM</div><h1>社博联盟视频工作人员</h1><p>选择你要更新的内容。每周安排可工作时间，每天同步工作进度。</p></section>
+
+<section id="home" class="page active">
+  <div class="homeCards">
+    <button class="homeBtn" data-go="weekly"><div class="homeIcon">📅</div><h2>每周工作时间</h2><p>每周一填写一次。每天固定选择上午和下午两个可工作时间段。</p><span class="arrow">进入填写 →</span></button>
+    <button class="homeBtn" data-go="daily"><div class="homeIcon">🚀</div><h2>每日工作进度</h2><p>更新今天在做什么、完成到多少、还差什么，以及有没有需要协助的地方。</p><span class="arrow">进入填写 →</span></button>
+  </div>
+  <button class="manageLink" data-go="admin">管理人员查看总览</button>
+</section>
+
+<section id="weekly" class="page">
+  <div class="topbar"><button class="back" data-go="home">← 返回</button><div class="pageTitle">📅 每周工作时间</div><span></span></div>
+  <div class="card"><div class="titleRow"><div><h2>基本信息</h2><div class="sub">每周一更新这一周真正可以工作的时间。</div></div><span class="badge">每周一次</span></div>
+    <div class="grid2" style="margin-top:14px"><label>工作人员姓名<select id="weekName"><option value="">请选择姓名</option><option value="摘个星星">摘个星星</option><option value="春宇">春宇</option><option value="十三曦">十三曦</option><option value="尤丁采夫">尤丁采夫</option><option value="levi">levi</option><option value="小牛">小牛</option><option value="him52">him52</option><option value="吴奚">吴奚</option><option value="Exharme">Exharme</option><option value="挽歌">挽歌</option><option value="王倪">王倪</option><option value="MFGO">MFGO</option></select></label><label>本周周一日期<input id="weekStart" type="date"></label></div>
+  </div>
+  <div class="card"><div class="titleRow"><div><h2>这一周什么时候有空？</h2><div class="sub">勾选工作日，并填写上午、下午的工作时间。</div></div></div>
+    <div id="weekList" class="weekList"></div>
+    <div class="weekTotal"><div><div class="sub">本周预计可工作</div><b id="weekHours">0.0h</b></div><div class="sub">自动计算总时长</div></div>
+    <label style="display:block;margin-top:14px">本周备注<textarea id="weekNote" placeholder="例如：周三下午可能临时有事；周末可以多排任务。"></textarea></label>
+    <div class="saveBar"><button id="saveWeek" class="btn primary">✓ 保存本周工作时间</button></div><div id="weekToast" class="toast"></div>
+  </div>
+</section>
+
+<section id="daily" class="page">
+  <div class="topbar"><button class="back" data-go="home">← 返回</button><div class="pageTitle">🚀 每日工作进度</div><span></span></div>
+  <div class="card"><div class="grid2"><label>工作人员姓名<select id="dailyName"><option value="">请选择姓名</option><option value="摘个星星">摘个星星</option><option value="春宇">春宇</option><option value="十三曦">十三曦</option><option value="尤丁采夫">尤丁采夫</option><option value="levi">levi</option><option value="小牛">小牛</option><option value="him52">him52</option><option value="吴奚">吴奚</option><option value="Exharme">Exharme</option><option value="挽歌">挽歌</option><option value="王倪">王倪</option><option value="MFGO">MFGO</option></select></label><label>日期<input id="dailyDate" type="date"></label></div></div>
+  <div class="card"><div class="titleRow"><div><h2>今天推进到哪里了？</h2><div class="sub">一个任务一张卡片，今天做多个任务可以继续添加。</div></div><button id="addTask" class="btn">＋ 添加任务</button></div>
+    <div id="tasks"></div>
+    <div class="saveBar"><button id="saveDaily" class="btn primary">✓ 更新今天的进度</button></div><div id="dailyToast" class="toast"></div>
+  </div>
+</section>
+
+<section id="admin" class="page">
+  <div class="topbar"><button class="back" data-go="home">← 返回</button><div class="pageTitle">🎬 管理总览</div><span></span></div>
+  <div class="card"><div class="titleRow"><div><h2>今日制作现场</h2><div class="sub">查看今日人员更新与任务状态。</div></div><button id="refreshAdmin" class="btn">刷新</button></div>
+    <div class="kpis"><div class="kpi"><span>今日更新人员</span><b id="kpiPeople">0</b></div><div class="kpi"><span>平均进度</span><b id="kpiAvg">0%</b></div><div class="kpi"><span>已完成任务</span><b id="kpiDone">0</b></div><div class="kpi"><span>需要协助</span><b id="kpiBlock">0</b></div></div>
+    <div id="peopleCards" class="people"></div>
+  </div>
+  <div class="card"><div class="titleRow"><div><h2>📅 本周人员时间</h2><div class="sub">上午 / 下午两个时间段一目了然。</div></div></div><div id="weekTable" class="weekTable"></div></div>
+</section>
+</div>
+
+<script>
+const DAYS=["周一","周二","周三","周四","周五","周六","周日"],KEY="sbl_video_staff_v4";
+let db=JSON.parse(localStorage.getItem(KEY)||'{"weeks":{},"daily":{}}');
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+function mondayOf(d=new Date()){const x=new Date(d),n=(x.getDay()+6)%7;x.setDate(x.getDate()-n);return x.toISOString().slice(0,10)}
+$("#weekStart").value=mondayOf();$("#dailyDate").value=today();
+function go(id){$$(".page").forEach(p=>p.classList.toggle("active",p.id===id));if(id==="weekly")loadWeek();if(id==="daily")loadDaily();if(id==="admin")renderAdmin();scrollTo({top:0,behavior:"smooth"})}
+$$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+const wk=(n,w)=>`${n.trim()}__${w}`,dk=(n,d)=>`${n.trim()}__${d}`;
+function emptyDay(){return{morning:{enabled:true,start:"09:00",end:"12:00"},afternoon:{enabled:true,start:"13:30",end:"18:00"}}}
+function emptyWeek(){return{days:Object.fromEntries(DAYS.map(d=>[d,emptyDay()])),note:""}}
+function normalizeDay(d){
+  const def=emptyDay(), src=d||{};
+  return{
+    enabled:Boolean(src.enabled ?? src.morning?.enabled ?? src.afternoon?.enabled ?? true),
+    morning:{start:src.morning?.start||def.morning.start,end:src.morning?.end||def.morning.end},
+    afternoon:{start:src.afternoon?.start||def.afternoon.start,end:src.afternoon?.end||def.afternoon.end}
+  }
+}
+function loadWeek(){
+  const data=db.weeks[wk($("#weekName").value,$("#weekStart").value)]?.data||emptyWeek();
+  $("#weekList").innerHTML=`<div class="weekGridHead"><div>星期</div><div>上午开始</div><div>上午结束</div><div>下午开始</div><div>下午结束</div></div>`+DAYS.map(d=>{
+    const x=normalizeDay(data.days?.[d]);
+    return`<div class="weekRow ${x.enabled?"":"off"}" data-day="${d}">
+      <div class="weekDayCell"><input type="checkbox" class="dayEnable" ${x.enabled?"checked":""}><span>${d}</span><span class="dayHours">0.0h</span></div>
+      <div class="weekTimeCell" data-label="上午开始"><input type="time" class="morningStart" value="${x.morning.start}" ${x.enabled?"":"disabled"}></div>
+      <div class="weekTimeCell" data-label="上午结束"><input type="time" class="morningEnd" value="${x.morning.end}" ${x.enabled?"":"disabled"}></div>
+      <div class="weekTimeCell" data-label="下午开始"><input type="time" class="afternoonStart" value="${x.afternoon.start}" ${x.enabled?"":"disabled"}></div>
+      <div class="weekTimeCell" data-label="下午结束"><input type="time" class="afternoonEnd" value="${x.afternoon.end}" ${x.enabled?"":"disabled"}></div>
+    </div>`
+  }).join("");
+  $("#weekNote").value=data.note||"";
+  $$(".dayEnable").forEach(c=>c.onchange=()=>{
+    const row=c.closest(".weekRow");
+    row.classList.toggle("off",!c.checked);
+    $$("input[type=time]",row).forEach(i=>i.disabled=!c.checked);
+    calcHours();
+  });
+  $$(".weekRow input[type=time]").forEach(i=>i.oninput=calcHours);
+  calcHours();
+}
+function min(t){if(!t)return 0;const[h,m]=t.split(":").map(Number);return h*60+m}
+function calcHours(){
+  let total=0;
+  $$(".weekRow").forEach(row=>{
+    let m=0;
+    if($(".dayEnable",row).checked){
+      const ms=min($(".morningStart",row).value),me=min($(".morningEnd",row).value);
+      const as=min($(".afternoonStart",row).value),ae=min($(".afternoonEnd",row).value);
+      if(me>ms)m+=me-ms;
+      if(ae>as)m+=ae-as;
+    }
+    total+=m;
+    $(".dayHours",row).textContent=(m/60).toFixed(1)+"h";
+  });
+  $("#weekHours").textContent=(total/60).toFixed(1)+"h";
+}
+function collectWeek(){
+  const days={};
+  $$(".weekRow").forEach(row=>{
+    const enabled=$(".dayEnable",row).checked;
+    days[row.dataset.day]={
+      enabled,
+      morning:{enabled,start:$(".morningStart",row).value,end:$(".morningEnd",row).value},
+      afternoon:{enabled,start:$(".afternoonStart",row).value,end:$(".afternoonEnd",row).value}
+    };
+  });
+  return{days,note:$("#weekNote").value.trim()}
+}
+$("#saveWeek").onclick=()=>{const name=$("#weekName").value.trim();if(!name)return alert("请先填写姓名。");const week=$("#weekStart").value;db.weeks[wk(name,week)]={name,weekStart:week,data:collectWeek(),updatedAt:new Date().toISOString()};localStorage.setItem(KEY,JSON.stringify(db));$("#weekToast").textContent="✓ 本周工作时间已保存";setTimeout(()=>$("#weekToast").textContent="",2200)};
+$("#weekName").onchange=loadWeek;$("#weekStart").onchange=loadWeek;
+function blankTask(){return{id:crypto.randomUUID?.()||String(Date.now()+Math.random()),type:"视频剪辑",chapter:"第一章",title:"",progress:0,status:"🚀 进行中",done:"",remain:"",eta:"",blocker:"🟢 没有，正常推进",help:""}}
+function taskCard(t,i){const types=["视频剪辑","音频剪辑","PPT制作","动画制作","字幕","音效","视频配乐"],chapters=["第一章","第二章","第三章","第四章","第五章"],sts=["🚀 进行中","✅ 已完成","🟡 等待反馈","🔴 卡住"],bs=["🟢 没有，正常推进","🟡 等待反馈","🔴 有，需要协助"];const chapter=t.chapter||"第一章";return`<div class="task" data-id="${t.id}"><div class="taskHead"><h3>任务 ${i+1}</h3><div><span class="taskNo">TODAY</span> <button class="btn remove">删除</button></div></div><div class="grid2" style="margin-top:12px"><label>今天在做什么？<select class="type">${types.map(x=>`<option ${x===t.type?"selected":""}>${x}</option>`).join("")}</select></label><label class="chapterField ${t.type==="视频剪辑"?"":"hidden"}">视频剪辑章节<select class="chapter">${chapters.map(x=>`<option ${x===chapter?"selected":""}>${x}</option>`).join("")}</select></label></div><label class="fullField">项目 / 任务<input class="title" type="text" value="${esc(t.title)}" placeholder="例如：养老视频 / 第三版制作"></label><label style="display:block;margin-top:12px">目前完成度</label><div class="progressWrap"><input class="progress" type="range" min="0" max="100" step="5" value="${t.progress}"><div class="progressNum">${t.progress}%</div></div><label style="display:block;margin-top:12px">当前状态</label><div class="pills">${sts.map(x=>`<button class="pill ${x===t.status?"active":""}" data-v="${x}">${x}</button>`).join("")}</div><div class="grid2" style="margin-top:12px"><label>✨ 今天的战果<textarea class="done" placeholder="今天具体完成了什么？">${esc(t.done)}</textarea></label><label>未完成部分<textarea class="remain" placeholder="剩余工作是什么？">${esc(t.remain)}</textarea></label></div><div class="grid2" style="margin-top:12px"><label>⏰ 预计完成<input class="eta" type="datetime-local" value="${t.eta}"></label><label>今天有卡点吗？<select class="blocker">${bs.map(x=>`<option ${x===t.blocker?"selected":""}>${x}</option>`).join("")}</select></label></div><div class="help ${t.blocker.startsWith("🔴")?"show":""}"><label>🆘 需要我们帮你解决什么？<textarea class="helpText" placeholder="缺什么、等谁、需要什么决定？">${esc(t.help)}</textarea></label></div></div>`}
+function loadDaily(){const list=db.daily[dk($("#dailyName").value,$("#dailyDate").value)]?.tasks||[blankTask()];$("#tasks").innerHTML=list.map(taskCard).join("");bindTasks()}
+function bindTasks(){$$(".progress").forEach(r=>r.oninput=()=>$(".progressNum",r.closest(".progressWrap")).textContent=r.value+"%");$$(".type").forEach(sel=>sel.onchange=()=>{const task=sel.closest(".task"),field=$(".chapterField",task);field.classList.toggle("hidden",sel.value!=="视频剪辑")});$$(".pill").forEach(p=>p.onclick=()=>{const row=p.closest(".pills");$$(".pill",row).forEach(x=>x.classList.remove("active"));p.classList.add("active")});$$(".blocker").forEach(s=>s.onchange=()=>$(".help",s.closest(".task")).classList.toggle("show",s.value.startsWith("🔴")));$$(".remove").forEach(b=>b.onclick=()=>{$$(".task").length===1?alert("至少保留一个任务。"):b.closest(".task").remove()})}
+$("#addTask").onclick=()=>{$("#tasks").insertAdjacentHTML("beforeend",taskCard(blankTask(),$$(".task").length));bindTasks()};
+function collectTasks(){return $$(".task").map(t=>({id:t.dataset.id,type:$(".type",t).value,chapter:$(".type",t).value==="视频剪辑"?$(".chapter",t).value:"",title:$(".title",t).value.trim(),progress:+$(".progress",t).value,status:$(".pill.active",t)?.dataset.v||"🚀 进行中",done:$(".done",t).value.trim(),remain:$(".remain",t).value.trim(),eta:$(".eta",t).value,blocker:$(".blocker",t).value,help:$(".helpText",t).value.trim()}))}
+$("#saveDaily").onclick=()=>{const name=$("#dailyName").value.trim();if(!name)return alert("请先填写姓名。");const date=$("#dailyDate").value;db.daily[dk(name,date)]={name,date,tasks:collectTasks(),updatedAt:new Date().toISOString()};localStorage.setItem(KEY,JSON.stringify(db));$("#dailyToast").textContent="✓ 今天的进度已更新";setTimeout(()=>$("#dailyToast").textContent="",2200);renderAdmin()};
+$("#dailyName").onchange=loadDaily;$("#dailyDate").onchange=loadDaily;
+function renderAdmin(){const items=Object.values(db.daily).filter(x=>x.date===today()),all=items.flatMap(x=>x.tasks.map(t=>({...t,name:x.name})));$("#kpiPeople").textContent=new Set(items.map(x=>x.name)).size;$("#kpiAvg").textContent=all.length?Math.round(all.reduce((a,t)=>a+t.progress,0)/all.length)+"%":"0%";$("#kpiDone").textContent=all.filter(t=>t.status==="✅ 已完成").length;$("#kpiBlock").textContent=all.filter(t=>t.status==="🔴 卡住"||t.blocker.startsWith("🔴")).length;const g={};all.forEach(t=>(g[t.name]??=[]).push(t));$("#peopleCards").innerHTML=Object.entries(g).map(([n,ts])=>{const avg=Math.round(ts.reduce((a,t)=>a+t.progress,0)/ts.length);return`<div class="person"><div class="personHead"><div><strong>${esc(n)}</strong><div class="sub">${ts.length} 个今日任务</div></div><b>${avg}%</b></div><div class="mini"><i style="width:${avg}%"></i></div>${ts.map(t=>`<div style="border-top:1px dashed var(--line);padding-top:9px;margin-top:9px"><strong>${esc(t.title||"未命名任务")}</strong><div class="sub">${esc(t.type)}${t.type==="视频剪辑"&&t.chapter?" · "+esc(t.chapter):""} · ${esc(t.status)} · ${t.progress}%</div>${t.help?`<div style="margin-top:6px;color:var(--red);font-size:12px">🆘 ${esc(t.help)}</div>`:""}</div>`).join("")}</div>`}).join("")||`<div class="empty" style="grid-column:1/-1">今天还没有工作进度。</div>`;const ws=Object.values(db.weeks).filter(x=>x.weekStart===mondayOf());$("#weekTable").innerHTML=ws.length?`<table><thead><tr><th>姓名</th>${DAYS.map(d=>`<th>${d}</th>`).join("")}</tr></thead><tbody>${ws.map(w=>`<tr><td><strong>${esc(w.name)}</strong></td>${DAYS.map(d=>{const x=w.data.days[d],p=[];if(x.morning.enabled)p.push(`上午 ${x.morning.start}–${x.morning.end}`);if(x.afternoon.enabled)p.push(`下午 ${x.afternoon.start}–${x.afternoon.end}`);return`<td>${p.length?p.join("<br>"):"—"}</td>`}).join("")}</tr>`).join("")}</tbody></table>`:`<div class="empty">本周还没有工作时间记录。</div>`}
+$("#refreshAdmin").onclick=renderAdmin;
+loadWeek();loadDaily();renderAdmin();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon='{"version":"2024.11.0","token":"7939e04a4baf43c8b86a560f74aac60e"}' crossorigin="anonymous"></script>
+</body>
+</html>
